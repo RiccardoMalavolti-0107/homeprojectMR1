@@ -1,0 +1,90 @@
+#!/usr/bin/env node
+
+/**
+ * Module dependencies.
+ */
+
+import app from '../app.js';
+import debug from 'debug';
+import http from 'http';
+
+/**
+ * Get port from environment and store in Express.
+ */
+
+var listenPort = parseListenPort(process.env.PORT || '3000');
+app.set('port', listenPort);
+
+/**
+ * Create HTTP server.
+ */
+
+var httpServer = http.createServer(app);
+
+/**
+ * Listen on provided port, on all network interfaces.
+ */
+
+httpServer.listen(listenPort);
+httpServer.on('error', handleServerError);
+httpServer.on('listening', reportServerReady);
+
+/**
+ * Normalize a port into a number, string, or false.
+ */
+
+function parseListenPort(candidatePort) {
+  var numericPort = parseInt(candidatePort, 10);
+
+  if (isNaN(numericPort)) {
+    // named pipe
+    return candidatePort;
+  }
+
+  if (numericPort >= 0) {
+    // port number
+    return numericPort;
+  }
+
+  return false;
+}
+
+/**
+ * Event listener for HTTP server "error" event.
+ */
+
+function handleServerError(serverError) {
+  if (serverError.syscall !== 'listen') {
+    throw serverError;
+  }
+
+  var portLabel = typeof listenPort === 'string'
+    ? 'Pipe ' + listenPort
+    : 'Port ' + listenPort;
+
+  // handle specific listen errors with friendly messages
+  switch (serverError.code) {
+    case 'EACCES':
+      console.error(portLabel + ' requires elevated privileges');
+      process.exit(1);
+      break;
+    case 'EADDRINUSE':
+      console.error(portLabel + ' is already in use');
+      process.exit(1);
+      break;
+    default:
+      throw serverError;
+  }
+}
+
+/**
+ * Event listener for HTTP server "listening" event.
+ */
+
+function reportServerReady() {
+  var serverAddress = httpServer.address();
+  var portLabel = typeof serverAddress === 'string'
+    ? 'pipe ' + serverAddress
+    : 'port ' + serverAddress.port;
+  debug('Listening on ' + portLabel);
+}
